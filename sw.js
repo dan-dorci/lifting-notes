@@ -1,7 +1,7 @@
 // Precache-all, cache-first service worker. Bump CACHE on every deploy —
 // that's the entire update mechanism (new SW installs, old cache is dropped,
 // change is live on the next launch).
-const CACHE = 'lifting-notes-v9';
+const CACHE = 'lifting-notes-v10';
 
 const ASSETS = [
   './',
@@ -21,6 +21,7 @@ const ASSETS = [
   './js/views/ExerciseView.js',
   './js/views/ProgressChart.js',
   './js/views/ExerciseEdit.js',
+  './js/views/DailyLog.js',
   './js/views/Library.js',
   './js/views/Settings.js',
   './icons/apple-touch-icon.png',

@@ -423,3 +423,16 @@ label.field > span { display: block; margin-bottom: 5px; }
 
 .kv { display: flex; justify-content: space-between; padding: 10px 2px; font-size: 14.5px; border-bottom: 1px solid var(--border); }
 .kv .k { color: var(--text-dim); }
+
+/* Daily log */
+.log-btn { margin-top: 12px; width: 100%; text-align: left; }
+.daily-text { min-height: 96px; }
+.daily-entry {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px 14px;
+  margin-bottom: 8px;
+}
+.daily-date { font-size: 12px; font-weight: 600; color: var(--text-dim); margin-bottom: 4px; }
+.daily-body { font-size: 14.5px; white-space: pre-wrap; overflow-wrap: break-word; }

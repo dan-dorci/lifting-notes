@@ -94,6 +94,25 @@ assert(state.todayReps(curl.id)['s_c1'] === undefined, 'null clears an entry');
 state.logSetReps(curl.id, 's_c2', null);
 assert(state.completedToday(curl.id) == null, 'clearing last entry removes completion');
 
+// --- daily notes ---
+assert(Array.isArray(state.getDoc().dailyNotes), 'upgrade adds dailyNotes to old-format doc');
+const r0 = state.getDoc().rev;
+state.setDailyNote('ex_curl', '  ');
+assert(state.getDoc().rev === r0 && state.dailyNotesFor('ex_curl').length === 0, 'blank note is a no-op');
+state.setDailyNote('ex_curl', 'elbow felt off');
+assert(state.dailyNote('ex_curl')?.text === 'elbow felt off', 'today note saved');
+state.setDailyNote('ex_curl', 'elbow fine after warmup');
+assert(state.dailyNotesFor('ex_curl').length === 1, 'same day edits in place');
+state.setDailyNote('ex_curl', 'older note', '2026-11-01');
+const notes = state.dailyNotesFor('ex_curl');
+assert(notes.length === 2 && notes[0].date > notes[1].date, 'notes listed newest first');
+const r1 = state.getDoc().rev;
+state.setDailyNote('ex_curl', 'elbow fine after warmup');
+assert(state.getDoc().rev === r1, 'unchanged note text is a no-op');
+state.setDailyNote('ex_curl', '', '2026-11-01');
+assert(state.dailyNotesFor('ex_curl').length === 1, 'clearing text deletes that day');
+assert(state.dailyNotesFor('ex_row').length === 0, 'notes are per exercise');
+
 // --- undo ---
 const todays = state.completedToday(ex.id);
 const n = state.completionsFor(ex.id).length;

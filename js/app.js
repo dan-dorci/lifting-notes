@@ -5,6 +5,7 @@ import { DaysList } from './views/DaysList.js';
 import { DayView, DayAddPicker } from './views/DayView.js';
 import { ExerciseView } from './views/ExerciseView.js';
 import { ExerciseEdit, LinkAltPicker } from './views/ExerciseEdit.js';
+import { DailyLog } from './views/DailyLog.js';
 import { Library } from './views/Library.js';
 import { Settings } from './views/Settings.js';
 
@@ -44,6 +45,7 @@ function App() {
     case 'day-add': screen = html`<${DayAddPicker} dayId=${route.dayId} />`; break;
     case 'ex': screen = html`<${ExerciseView} exId=${route.exId} />`; break;
     case 'ex-edit': screen = html`<${ExerciseEdit} exId=${route.exId} />`; break;
+    case 'ex-log': screen = html`<${DailyLog} exId=${route.exId} />`; break;
     case 'ex-linkalt': screen = html`<${LinkAltPicker} exId=${route.exId} />`; break;
     case 'library': screen = html`<${Library} />`; break;
     case 'settings': screen = html`<${Settings} />`; break;

@@ -43,11 +43,18 @@ export async function init() {
       localStorage.setItem('lastBackupRev', String(doc.rev));
     }
   }
+  upgrade(doc);
   notify();
 }
 
+// Additive schema upgrades for docs/backups written by older versions.
+function upgrade(d) {
+  if (!Array.isArray(d.dailyNotes)) d.dailyNotes = [];
+  return d;
+}
+
 export function replaceDoc(newDoc) {
-  doc = newDoc;
+  doc = upgrade(newDoc);
   persist();
   notify();
 }
@@ -344,5 +351,43 @@ export function todayReps(exId) {
 export function undoCompletion(cmpId) {
   mutate(() => {
     doc.completions = doc.completions.filter((c) => c.id !== cmpId);
+  });
+}
+
+// ---------- daily notes ----------
+// One free-text note per exercise per local calendar day. Kept off the main
+// screens; browsed via the exercise's Daily log. Empty text deletes the note.
+
+export function localDateKey(d = new Date()) {
+  const p = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+
+export function dailyNotesFor(exId) {
+  return doc.dailyNotes
+    .filter((n) => n.exerciseId === exId)
+    .sort((a, b) => b.date.localeCompare(a.date));
+}
+
+export function dailyNote(exId, date = localDateKey()) {
+  return doc.dailyNotes.find((n) => n.exerciseId === exId && n.date === date) || null;
+}
+
+export function setDailyNote(exId, text, date = localDateKey()) {
+  const t = text.trim();
+  const existing = dailyNote(exId, date);
+  if ((existing ? existing.text : '') === t) return; // no-op: no rev bump
+  mutate(() => {
+    if (!t) {
+      doc.dailyNotes = doc.dailyNotes.filter((n) => n !== existing);
+    } else if (existing) {
+      existing.text = t;
+      existing.updatedAt = new Date().toISOString();
+    } else {
+      doc.dailyNotes.push({
+        id: uid('note'), exerciseId: exId, date: date,
+        text: t, updatedAt: new Date().toISOString(),
+      });
+    }
   });
 }

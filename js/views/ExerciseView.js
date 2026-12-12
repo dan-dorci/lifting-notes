@@ -30,6 +30,7 @@ export function ExerciseView({ exId }) {
   const alts = state.altSiblings(ex);
   const doneToday = state.completedToday(ex.id);
   const entered = state.todayReps(ex.id);
+  const nLogs = state.dailyNotesFor(ex.id).length;
   const nEntered = cur.sets.filter((s) => entered[s.id] != null).length;
   const allHit = cur.sets.length > 0 && cur.sets.every((s) => ex.hitTopSetIds.includes(s.id));
 
@@ -72,6 +73,11 @@ export function ExerciseView({ exId }) {
         <div class="notes-block" style=${ex.setupNotes ? '' : 'margin-top:14px'}>
           <div class="label">Notes</div>${ex.notes}
         </div>`}
+
+      <button class="btn-quiet log-btn" onClick=${() => navigate(`/ex/${ex.id}/log`)}>
+        📝 Daily log${nLogs > 0 ? ` (${nLogs})` : ''}
+        ${state.dailyNote(ex.id) && html`<span class="badge done" style="margin-left:6px">today</span>`}
+      </button>
 
       ${alts.length > 0 && html`
         <div class="section">Alternatives</div>

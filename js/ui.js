@@ -38,6 +38,7 @@ export function parseRoute() {
   if (a === 'day' && b && c === 'add') return { name: 'day-add', dayId: b };
   if (a === 'day' && b) return { name: 'day', dayId: b };
   if (a === 'ex' && b && c === 'edit') return { name: 'ex-edit', exId: b };
+  if (a === 'ex' && b && c === 'log') return { name: 'ex-log', exId: b };
   if (a === 'ex' && b && c === 'linkalt') return { name: 'ex-linkalt', exId: b };
   if (a === 'ex' && b) return { name: 'ex', exId: b };
   if (a === 'library') return { name: 'library' };

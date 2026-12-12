@@ -150,6 +150,28 @@ await sleep(100);
 const rects3m = document.querySelectorAll('svg rect').length;
 assert(rects3m > 2 && rects3m < 20, `3M range filters by date (${rects3m} sessions)`);
 
+// Daily log: button on exercise view, separate screen, not shown inline
+nav(`#/ex/${ex.id}`); await sleep(120);
+const logBtn = [...document.querySelectorAll('button')].find((b) => b.textContent.includes('Daily log'));
+assert(logBtn != null, 'exercise view has Daily log button');
+logBtn.click(); await sleep(150);
+assert(location.hash === `#/ex/${ex.id}/log`, 'Daily log button opens log screen');
+const ta = document.querySelector('textarea.daily-text');
+ta.value = 'grip slipping on set 3';
+ta.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
+await sleep(50);
+[...document.querySelectorAll('button')].find((b) => b.textContent === 'Save').click();
+await sleep(100);
+assert(state.dailyNote(ex.id)?.text === 'grip slipping on set 3', 'note saved from UI');
+state.setDailyNote(ex.id, 'felt strong', '2026-11-20');
+await sleep(80);
+assert(text().includes('felt strong') && text().includes('Previous days'), 'past notes listed');
+nav(`#/ex/${ex.id}`); await sleep(120);
+assert(!text().includes('grip slipping'), 'daily notes hidden on main exercise screen');
+assert(text().includes('Daily log (2)') && text().includes('today'), 'button shows count + today badge');
+const exported = JSON.parse(JSON.stringify(state.getDoc()));
+assert(exported.dailyNotes.length === 2, 'daily notes included in backup JSON');
+
 // Edit view
 nav(`#/ex/${ex.id}/edit`);
 await sleep(120);
