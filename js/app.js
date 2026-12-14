@@ -47,6 +47,7 @@ function App() {
     case 'ex-edit': screen = html`<${ExerciseEdit} exId=${route.exId} />`; break;
     case 'ex-log': screen = html`<${DailyLog} exId=${route.exId} />`; break;
     case 'ex-linkalt': screen = html`<${LinkAltPicker} exId=${route.exId} />`; break;
+    case 'journal': screen = html`<${DailyLog} />`; break;
     case 'library': screen = html`<${Library} />`; break;
     case 'settings': screen = html`<${Settings} />`; break;
     default: screen = html`<${DaysList} />`;

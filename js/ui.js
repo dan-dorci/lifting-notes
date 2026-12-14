@@ -41,6 +41,7 @@ export function parseRoute() {
   if (a === 'ex' && b && c === 'log') return { name: 'ex-log', exId: b };
   if (a === 'ex' && b && c === 'linkalt') return { name: 'ex-linkalt', exId: b };
   if (a === 'ex' && b) return { name: 'ex', exId: b };
+  if (a === 'journal') return { name: 'journal' };
   if (a === 'library') return { name: 'library' };
   if (a === 'settings') return { name: 'settings' };
   return { name: 'home' };

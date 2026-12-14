@@ -1,8 +1,9 @@
-import { html, TopBar } from '../ui.js';
+import { html, TopBar, navigate } from '../ui.js';
 import * as state from '../state.js';
 
 export function DaysList() {
   const doc = state.getDoc();
+  const nDay = state.dailyNotesFor(null).length;
   const days = [...doc.days].sort((a, b) => a.order - b.order);
   return html`
     <${TopBar} title="Lifting Notes" />
@@ -19,6 +20,10 @@ export function DaysList() {
             <div class="meta">${exs.length} exercises</div>
           </a>`;
       })}
+      <button class="btn-quiet log-btn" onClick=${() => navigate('/journal')}>
+        📝 Day notes${nDay > 0 ? ` (${nDay})` : ''}
+        ${state.dailyNote(null) && html`<span class="badge done" style="margin-left:6px">today</span>`}
+      </button>
       <div class="footer-links">
         <a href="#/library">All exercises</a>
         <a href="#/settings">Settings</a>

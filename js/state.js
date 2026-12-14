@@ -355,7 +355,8 @@ export function undoCompletion(cmpId) {
 }
 
 // ---------- daily notes ----------
-// One free-text note per exercise per local calendar day. Kept off the main
+// One free-text note per exercise per local calendar day; exerciseId null
+// = overall day notes. Kept off the main
 // screens; browsed via the exercise's Daily log. Empty text deletes the note.
 
 export function localDateKey(d = new Date()) {

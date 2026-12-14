@@ -112,6 +112,10 @@ assert(state.getDoc().rev === r1, 'unchanged note text is a no-op');
 state.setDailyNote('ex_curl', '', '2026-11-01');
 assert(state.dailyNotesFor('ex_curl').length === 1, 'clearing text deletes that day');
 assert(state.dailyNotesFor('ex_row').length === 0, 'notes are per exercise');
+state.setDailyNote(null, 'slept badly, low energy');
+assert(state.dailyNote(null)?.text === 'slept badly, low energy', 'overall day note saved');
+assert(state.dailyNotesFor(null).length === 1 && state.dailyNotesFor('ex_curl').length === 1,
+  'day notes separate from exercise notes');
 
 // --- undo ---
 const todays = state.completedToday(ex.id);

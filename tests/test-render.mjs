@@ -172,6 +172,22 @@ assert(text().includes('Daily log (2)') && text().includes('today'), 'button sho
 const exported = JSON.parse(JSON.stringify(state.getDoc()));
 assert(exported.dailyNotes.length === 2, 'daily notes included in backup JSON');
 
+// Overall day notes from the home screen
+nav('#/'); await sleep(120);
+[...document.querySelectorAll('button')].find((b) => b.textContent.includes('Day notes')).click();
+await sleep(150);
+assert(location.hash === '#/journal', 'Day notes button opens journal');
+assert(document.querySelector('.topbar h1').textContent === 'Day notes', 'journal titled Day notes');
+const jta = document.querySelector('textarea.daily-text');
+jta.value = 'great sleep, felt fast';
+jta.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
+[...document.querySelectorAll('button')].find((b) => b.textContent === 'Save').click();
+await sleep(100);
+assert(state.dailyNote(null)?.text === 'great sleep, felt fast', 'day note saved from UI');
+assert(state.dailyNote(ex.id)?.text === 'grip slipping on set 3', 'exercise note untouched');
+nav('#/'); await sleep(120);
+assert(text().includes('Day notes (1)'), 'home button shows count');
+
 // Edit view
 nav(`#/ex/${ex.id}/edit`);
 await sleep(120);
