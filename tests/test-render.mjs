@@ -188,6 +188,37 @@ assert(state.dailyNote(ex.id)?.text === 'grip slipping on set 3', 'exercise note
 nav('#/'); await sleep(120);
 assert(text().includes('Day notes (1)'), 'home button shows count');
 
+// Custom splits from the home screen
+nav('#/'); await sleep(120);
+const topBtn = (t) => [...document.querySelectorAll('.topbar button')].find((b) => b.textContent === t);
+topBtn('Edit').click(); await sleep(80);
+const newIn = document.querySelector('input[placeholder^="New split"]');
+newIn.value = 'Full Body';
+newIn.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
+await sleep(30);
+[...document.querySelectorAll('button')].find((b) => b.textContent === 'Add').click();
+await sleep(100);
+const fbDay = state.getDoc().days.find((d) => d.name === 'Full Body');
+assert(fbDay != null, 'Add creates a custom split');
+const nameIn = [...document.querySelectorAll('input[aria-label="split name"]')].find((i) => i.value === 'Full Body');
+nameIn.value = 'Arms';
+nameIn.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
+await sleep(30);
+nameIn.dispatchEvent(new dom.window.Event('blur'));
+await sleep(80);
+assert(state.getDay(fbDay.id).name === 'Arms', 'rename from home edit mode');
+topBtn('Done').click(); await sleep(80);
+assert(text().includes('Arms'), 'custom split shows on home');
+nav(`#/day/${fbDay.id}`); await sleep(120);
+assert(document.querySelector('.topbar h1').textContent === 'Arms', 'custom split opens like built-in ones');
+nav('#/'); await sleep(80);
+topBtn('Edit').click(); await sleep(80);
+const card = [...document.querySelectorAll('.day-card')].find((c) => c.querySelector('input')?.value === 'Arms');
+card.querySelector('button[aria-label="delete split"]').click();
+await sleep(80);
+assert(!state.getDay(fbDay.id), 'delete split from home');
+topBtn('Done').click(); await sleep(80);
+
 // Edit view
 nav(`#/ex/${ex.id}/edit`);
 await sleep(120);

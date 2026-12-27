@@ -117,6 +117,25 @@ assert(state.dailyNote(null)?.text === 'slept badly, low energy', 'overall day n
 assert(state.dailyNotesFor(null).length === 1 && state.dailyNotesFor('ex_curl').length === 1,
   'day notes separate from exercise notes');
 
+// --- custom splits ---
+const fb = state.createDay('Full Body');
+assert(state.getDay(fb)?.name === 'Full Body', 'createDay adds a split');
+assert(state.getDay(fb).order === Math.max(...state.getDoc().days.map((d) => d.order)), 'new split goes last');
+state.addToDay(fb, 'ex_curl');
+assert(state.getDay('pull').exerciseIds.includes('ex_curl') && state.getDay(fb).exerciseIds.includes('ex_curl'),
+  'exercise can live in a custom split and an existing one');
+state.renameDay(fb, '  Upper Body ');
+assert(state.getDay(fb).name === 'Upper Body', 'renameDay trims');
+const rv = state.getDoc().rev;
+state.renameDay(fb, '   ');
+assert(state.getDay(fb).name === 'Upper Body' && state.getDoc().rev === rv, 'blank rename ignored');
+state.reorderDays([fb, 'pull']);
+const ord = [...state.getDoc().days].sort((a, b) => a.order - b.order).map((d) => d.id);
+assert(ord[0] === fb && ord[1] === 'pull' && ord.length === state.getDoc().days.length,
+  'reorderDays puts given ids first and keeps the rest');
+state.deleteDay(fb);
+assert(!state.getDay(fb) && state.getExercise('ex_curl'), 'deleteDay removes split, keeps exercise');
+
 // --- undo ---
 const todays = state.completedToday(ex.id);
 const n = state.completionsFor(ex.id).length;

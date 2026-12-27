@@ -256,6 +256,38 @@ export function makePrimary(exId) {
 
 // ---------- days ----------
 
+// Splits (days) are user-managed groups. Deleting one only removes the
+// group: its exercises, history and notes stay in the library.
+export function createDay(name) {
+  const id = uid('day');
+  mutate(() => {
+    const maxOrder = Math.max(-1, ...doc.days.map((d) => d.order));
+    doc.days.push({ id, name, order: maxOrder + 1, exerciseIds: [] });
+  });
+  return id;
+}
+
+export function renameDay(dayId, name) {
+  const n = name.trim();
+  if (!n || getDay(dayId)?.name === n) return;
+  mutate(() => { getDay(dayId).name = n; });
+}
+
+export function deleteDay(dayId) {
+  mutate(() => { doc.days = doc.days.filter((d) => d.id !== dayId); });
+}
+
+export function reorderDays(orderedIds) {
+  mutate(() => {
+    const byId = new Map(doc.days.map((d) => [d.id, d]));
+    const seen = new Set();
+    const next = [];
+    for (const id of orderedIds) if (byId.has(id) && !seen.has(id)) { seen.add(id); next.push(byId.get(id)); }
+    for (const d of [...doc.days].sort((a, b) => a.order - b.order)) if (!seen.has(d.id)) next.push(d);
+    next.forEach((d, i) => { d.order = i; });
+  });
+}
+
 export function addToDay(dayId, exId) {
   mutate(() => {
     const d = getDay(dayId);
